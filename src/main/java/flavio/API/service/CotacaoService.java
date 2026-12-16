@@ -35,7 +35,8 @@ import java.util.regex.Pattern;
 public class CotacaoService {
 
     // Padrão B3: 4 letras + 1 ou 2 dígitos (ex: PETR4, MXRF11, AAPL34, PETR4F)
-    private static final Pattern PADRAO_TICKER_B3 = Pattern.compile("^[A-Z]{4}\\d{1,2}[A-Z]?$");
+    private static final Pattern PADRAO_TICKER_BDR =
+        Pattern.compile("^[A-Z]\\d[A-Z]{2}\\d{2}$");
 
     // Substitua o antigo Set<String> CRIPTOS_CONHECIDAS por este Map:
     private static final Map<String, String> COINGECKO_IDS = Map.ofEntries(
@@ -168,13 +169,15 @@ public class CotacaoService {
         }
     }
 
-    private boolean isB3(String ticker) {
-        return PADRAO_TICKER_B3.matcher(ticker).matches();
-    }
+   public boolean isB3Public(String ticker) {
+    return PADRAO_TICKER_B3.matcher(ticker).matches()
+        || PADRAO_TICKER_BDR.matcher(ticker).matches();
+}
 
-       private boolean isCriptoativo(String ticker) {
-        return COINGECKO_IDS.containsKey(ticker);
-    }
+       public boolean isCriptoativoPublic(String ticker) {
+    return COINGECKO_IDS.containsKey(ticker);
+}
+
 
     private BigDecimal obterTaxaUsdBrl() {
         return cotacaoRepository.findById(TICKER_USD_BRL)
