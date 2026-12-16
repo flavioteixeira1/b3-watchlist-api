@@ -23,6 +23,7 @@ public record YahooChartResponse(
     public record Meta(
             String symbol,
             BigDecimal regularMarketPrice,
+            BigDecimal regularMarketChangePercent,
             BigDecimal chartPreviousClose,
             BigDecimal previousClose
     ) {}
