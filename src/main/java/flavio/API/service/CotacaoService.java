@@ -34,9 +34,7 @@ import java.util.regex.Pattern;
 @Slf4j
 public class CotacaoService {
 
-    // Padrão B3: 4 letras + 1 ou 2 dígitos (ex: PETR4, MXRF11, AAPL34, PETR4F)
-    private static final Pattern PADRAO_TICKER_BDR =
-        Pattern.compile("^[A-Z]\\d[A-Z]{2}\\d{2}$");
+    
 
     // Substitua o antigo Set<String> CRIPTOS_CONHECIDAS por este Map:
     private static final Map<String, String> COINGECKO_IDS = Map.ofEntries(
@@ -71,6 +69,7 @@ public class CotacaoService {
     private static final String TICKER_USD_BRL = "USD/BRL";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+     // Padrão B3: 4 letras + 1-2 dígitos (PETR4, MXRF11) e BDR: L + 2d + 2L + 2d (S2GM34, AAPL34)
     private static final Pattern PADRAO_TICKER_B3  = Pattern.compile("^[A-Z]{4}\\d{1,2}[A-Z]?$");
     private static final Pattern PADRAO_TICKER_BDR = Pattern.compile("^[A-Z]\\d[A-Z]{2}\\d{2}$");
 
