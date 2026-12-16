@@ -36,6 +36,17 @@ public class CotacaoController {
         return ResponseEntity.ok("Atualização em lote concluída.");
     }
 
+    @PostMapping("/atualizar-bolsai/{ticker}")
+    @Operation(summary = "Atualiza cotação de um ticker via Bolsai (ex: PETR4)")
+    public ResponseEntity<Cotacao> atualizarTickerBolsai(@PathVariable String ticker) {
+    Cotacao cotacao = cotacaoBolsaiService.buscarESalvarBolsai(ticker);
+    if (cotacao == null) {
+        return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(cotacao);
+ }
+    
+
     
 
 
