@@ -25,8 +25,9 @@ public class CotacaoYahooService {
 
     public CotacaoYahooService(CotacaoRepository cotacaoRepository) {
         this.cotacaoRepository = cotacaoRepository;
+        String host = "query1.finance." + "yahoo.com";
         this.yahooClient = RestClient.builder()
-                .baseUrl("https://yahoo.com")
+                .baseUrl("https://" + host)
                 .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
                 .build();
@@ -48,8 +49,6 @@ public class CotacaoYahooService {
                     .retrieve()
                     .body(String.class);
 
-            log.debug("Yahoo raw [{}]: {}", tickerYahoo, body);
-
             YahooChartResponse response = MAPPER.readValue(body, YahooChartResponse.class);
 
             if (response != null
@@ -62,22 +61,26 @@ public class CotacaoYahooService {
                 BigDecimal precoAtual = meta.regularMarketPrice();
 
                 if (precoAtual != null) {
-                    BigDecimal fechamentoAnterior = meta.chartPreviousClose() != null
-                            ? meta.chartPreviousClose()
-                            : meta.previousClose();
+                    BigDecimal variacaoDia = meta.regularMarketChangePercent();
 
-                    BigDecimal variacaoDia = BigDecimal.ZERO;
-                    if (fechamentoAnterior != null && fechamentoAnterior.compareTo(BigDecimal.ZERO) > 0) {
-                        variacaoDia = precoAtual.subtract(fechamentoAnterior)
-                                .divide(fechamentoAnterior, 6, RoundingMode.HALF_UP)
-                                .multiply(BigDecimal.valueOf(100))
-                                .setScale(2, RoundingMode.HALF_UP);
+                    if (variacaoDia == null) {
+                        BigDecimal fechamentoAnterior = meta.chartPreviousClose() != null
+                                ? meta.chartPreviousClose()
+                                : meta.previousClose();
+
+                        if (fechamentoAnterior != null && fechamentoAnterior.compareTo(BigDecimal.ZERO) > 0) {
+                            variacaoDia = precoAtual.subtract(fechamentoAnterior)
+                                    .divide(fechamentoAnterior, 6, RoundingMode.HALF_UP)
+                                    .multiply(BigDecimal.valueOf(100));
+                        } else {
+                            variacaoDia = BigDecimal.ZERO;
+                        }
                     }
 
                     Cotacao cotacao = Cotacao.builder()
                             .ticker(tickerLimpo)
                             .precoAtual(precoAtual.setScale(2, RoundingMode.HALF_UP))
-                            .variacaoDia(variacaoDia)
+                            .variacaoDia(variacaoDia.setScale(2, RoundingMode.HALF_UP))
                             .atualizadoEm(OffsetDateTime.now())
                             .build();
 
